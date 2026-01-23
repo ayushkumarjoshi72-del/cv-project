@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Timed Math Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .game-container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .timer {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .question {
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 8px 15px;
+      font-size: 16px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <h1>Timed Math Game</h1>
+    <div class="timer">Time: <span id="time">0</span> sec</div>
+    <div class="question" id="question">Press Start</div>
+    <input type="number" id="answer" placeholder="Enter answer" disabled>
+    <button onclick="startGame()">Start</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    let num1, num2, operator, correctAnswer;
+    let questionCount = 0;
+    let startTime, timerInterval;
+
+    function startGame() {
+      questionCount = 0;
+      document.getElementById("result").textContent = "";
+      document.getElementById("answer").disabled = false;
+      document.getElementById("answer").value = "";
+      startTime = Date.now();
+
+      timerInterval = setInterval(updateTimer, 1000);
+      generateQuestion();
+    }
+
+    function updateTimer() {
+      let elapsed = Math.floor((Date.now() - startTime) / 1000);
+      document.getElementById("time").textContent = elapsed;
+    }
+
+    function generateQuestion() {
+      if (questionCount === 10) {
+        endGame();
+        return;
+      }
+
+      num1 = Math.floor(Math.random() * 10) + 3;
+      num2 = Math.floor(Math.random() * 10) + 3;
+      let operators = ["+", "-", "*"];
+      operator = operators[Math.floor(Math.random() * operators.length)];
+
+      if (operator === "+") correctAnswer = num1 + num2;
+      if (operator === "-") correctAnswer = num1 - num2;
+      if (operator === "*") correctAnswer = num1 * num2;
+
+      document.getElementById("question").textContent =
+        `Question ${questionCount + 1}: ${num1} ${operator} ${num2}`;
+    }
+
+    document.getElementById("answer").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    function checkAnswer() {
+      let userAnswer = Number(document.getElementById("answer").value);
+      if (userAnswer === correctAnswer) {
+        questionCount++;
+        document.getElementById("answer").value = "";
+        generateQuestion();
+      }
+    }
+
+    function endGame() {
+      clearInterval(timerInterval);
+      document.getElementById("answer").disabled = true;
+      let finalTime = document.getElementById("time").textContent;
+      document.getElementById("question").textContent = "Game Completed!";
+      document.getElementById("result").textContent =
+        `You completed 10 questions in ${finalTime} seconds 🎉`;
+    }
+  </script>
+
+</body>
+</html>

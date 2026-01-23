@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rock Paper Scissors</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .game {
+      background: #fff;
+      padding: 25px;
+      width: 360px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+    }
+
+    .choices button {
+      padding: 10px 15px;
+      margin: 8px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #007bff;
+      color: #fff;
+    }
+
+    .choices button:hover {
+      background: #0056b3;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .score {
+      margin-top: 10px;
+      color: #333;
+    }
+
+    .quit {
+      margin-top: 15px;
+      background: #dc3545;
+    }
+
+    .quit:hover {
+      background: #b52a37;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game">
+    <h1>Rock Paper Scissors</h1>
+
+    <div class="choices">
+      <button onclick="play('Rock')">Rock</button>
+      <button onclick="play('Paper')">Paper</button>
+      <button onclick="play('Scissors')">Scissors</button>
+    </div>
+
+    <div class="result" id="result">Make your move!</div>
+    <div class="score" id="score">Wins: 0 | Losses: 0 | Draws: 0</div>
+
+    <button class="choices quit" onclick="quitGame()">Quit (Q)</button>
+  </div>
+
+  <script>
+    let wins = 0, losses = 0, draws = 0;
+    let gameActive = true;
+
+    function play(userChoice) {
+      if (!gameActive) return;
+
+      const options = ["Rock", "Paper", "Scissors"];
+      const computerChoice = options[Math.floor(Math.random() * 3)];
+
+      let resultText = `You chose ${userChoice}, Computer chose ${computerChoice}. `;
+
+      if (userChoice === computerChoice) {
+        draws++;
+        resultText += "It's a Draw!";
+      } else if (
+        (userChoice === "Rock" && computerChoice === "Scissors") ||
+        (userChoice === "Paper" && computerChoice === "Rock") ||
+        (userChoice === "Scissors" && computerChoice === "Paper")
+      ) {
+        wins++;
+        resultText += "You Win 🎉";
+      } else {
+        losses++;
+        resultText += "You Lose 😢";
+      }
+
+      document.getElementById("result").textContent = resultText;
+      updateScore();
+    }
+
+    function updateScore() {
+      document.getElementById("score").textContent =
+        `Wins: ${wins} | Losses: ${losses} | Draws: ${draws}`;
+    }
+
+    function quitGame() {
+      gameActive = false;
+      document.getElementById("result").textContent =
+        "Game ended. Refresh to play again 👋";
+    }
+
+    // Quit game when user presses "Q"
+    document.addEventListener("keydown", function (e) {
+      if (e.key.toLowerCase() === "q") {
+        quitGame();
+      }
+    });
+  </script>
+
+</body>
+</html>
+

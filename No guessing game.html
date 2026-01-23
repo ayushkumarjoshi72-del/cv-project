@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Number Guessing Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .game-box {
+      background: #fff;
+      padding: 25px;
+      width: 360px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      font-size: 16px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .attempts {
+      margin-top: 10px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-box">
+    <h1>Number Guessing Game</h1>
+
+    <input type="number" id="min" placeholder="Enter minimum number">
+    <input type="number" id="max" placeholder="Enter maximum number">
+
+    <button onclick="startGame()">Start Game</button>
+
+    <input type="number" id="guess" placeholder="Enter your guess" disabled>
+    <button onclick="checkGuess()">Submit Guess</button>
+
+    <div class="message" id="message"></div>
+    <div class="attempts" id="attempts"></div>
+  </div>
+
+  <script>
+    let randomNumber;
+    let attempts = 0;
+
+    function startGame() {
+      const min = Number(document.getElementById("min").value);
+      const max = Number(document.getElementById("max").value);
+
+      if (min >= max) {
+        document.getElementById("message").textContent =
+          "Minimum should be less than maximum!";
+        return;
+      }
+
+      randomNumber = Math.floor(Math.random() * (max - min + 1)) + min;
+      attempts = 0;
+
+      document.getElementById("guess").disabled = false;
+      document.getElementById("message").textContent =
+        "Game started! Start guessing 🎯";
+      document.getElementById("attempts").textContent = "";
+      document.getElementById("guess").value = "";
+    }
+
+    function checkGuess() {
+      const userGuess = Number(document.getElementById("guess").value);
+      attempts++;
+
+      if (userGuess === randomNumber) {
+        document.getElementById("message").textContent =
+          `🎉 Correct! You guessed it in ${attempts} attempts.`;
+        document.getElementById("guess").disabled = true;
+      } else if (userGuess < randomNumber) {
+        document.getElementById("message").textContent = "Too low! Try again ⬆️";
+      } else {
+        document.getElementById("message").textContent = "Too high! Try again ⬇️";
+      }
+
+      document.getElementById("attempts").textContent =
+        `Attempts: ${attempts}`;
+    }
+  </script>
+
+</body>
+</html>
