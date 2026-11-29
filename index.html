@@ -1,1 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Project Hub</title>
+    <style>
+        /* =========================================================
+           1. THEME VARIABLES (Dark Mode Default, Light Mode via Toggle)
+           ========================================================= */
+        :root {
+            --bg-main: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.72);
+            --bg-card-hover: rgba(23, 33, 53, 0.9);
+            --bg-pill: rgba(30, 41, 59, 0.85);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(51, 65, 85, 0.7);
+            --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            --glow-1: rgba(99, 102, 241, 0.14);
+            --glow-2: rgba(6, 182, 212, 0.12);
+        }
 
+        /* CSS-Only Light Mode Overrides when checkbox is checked */
+        #theme-toggle:checked ~ .page-wrapper {
+            --bg-main: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --bg-card-hover: #ffffff;
+            --bg-pill: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: rgba(203, 213, 225, 0.85);
+            --shadow-card: 0 10px 25px -8px rgba(15, 23, 42, 0.08);
+            --glow-1: rgba(99, 102, 241, 0.08);
+            --glow-2: rgba(6, 182, 212, 0.08);
+        }
+
+        /* =========================================================
+           2. RESET & BASE STYLES
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Hidden checkbox for CSS-only theme switching */
+        .sr-checkbox {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .page-wrapper {
+            min-height: 100vh;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            position: relative;
+            overflow-x: hidden;
+            padding: 2.5rem 1.25rem 4rem;
+        }
+
+        /* Ambient Background Glows */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 15% 15%, var(--glow-1), transparent 40%),
+                radial-gradient(circle at 85% 75%, var(--glow-2), transparent 45%);
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =========================================================
+           3. TOP BAR & THEME SWITCH
+           ========================================================= */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+        }
+
+        .theme-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1rem;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-1px);
+            border-color: #6366f1;
+        }
+
+        /* Toggle label text visibility */
+        .label-light { display: inline; }
+        .label-dark { display: none; }
+
+        #theme-toggle:checked ~ .page-wrapper .label-light { display: none; }
+        #theme-toggle:checked ~ .page-wrapper .label-dark { display: inline; }
+
+        /* =========================================================
+           4. HEADER
+           ========================================================= */
+        .hub-header {
+            margin-bottom: 2.75rem;
+        }
+
+        .hub-header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 0.75rem;
+        }
+
+        .hub-header p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        /* =========================================================
+           5. 2x2 RESPONSIVE PROJECT GRID & CARDS
+           ========================================================= */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 720px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Per-Card Accent Colors */
+        .card-1 { --accent: #6366f1; --accent-soft: rgba(99, 102, 241, 0.14); }
+        .card-2 { --accent: #06b6d4; --accent-soft: rgba(6, 182, 212, 0.14); }
+        .card-3 { --accent: #a855f7; --accent-soft: rgba(168, 85, 247, 0.14); }
+        .card-4 { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.14); }
+
+        .project-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1.35rem;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(12px);
+            transition:
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.28s ease,
+                box-shadow 0.28s ease,
+                background-color 0.28s ease;
+        }
+
+        .project-card:hover,
+        .project-card:focus-visible {
+            transform: translateY(-6px);
+            background: var(--bg-card-hover);
+            border-color: var(--accent);
+            box-shadow: 0 20px 38px -12px var(--accent-soft), 0 0 0 1px var(--accent);
+            outline: none;
+        }
+
+        /* Card Top Row */
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .icon-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.28s ease;
+        }
+
+        .project-card:hover .icon-badge {
+            transform: scale(1.08);
+        }
+
+        .slot-number {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.28rem 0.65rem;
+            border-radius: 8px;
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Card Content */
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            margin-bottom: 0.5rem;
+            transition: color 0.2s ease;
+        }
+
+        .project-card:hover .card-title {
+            color: var(--accent);
+        }
+
+        .card-desc {
+            font-size: 0.93rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Card Footer: Tags & Launch Arrow */
+        .card-footer {
+            margin-top: auto;
+            padding-top: 1.15rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .launch-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .launch-arrow {
+            display: inline-block;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .project-card:hover .launch-arrow {
+            transform: translate(4px, -3px);
+        }
+
+        /* =========================================================
+           6. FOOTER
+           ========================================================= */
+        .hub-footer {
+            margin-top: 3.5rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden Checkbox for Pure CSS Dark/Light Toggle -->
+    <input type="checkbox" id="theme-toggle" class="sr-checkbox" aria-label="Toggle Light and Dark Theme">
+
+    <div class="page-wrapper">
+        <div class="ambient-bg"></div>
+
+        <div class="container">
+            <!-- Top Navigation Bar -->
+            <nav class="top-bar">
+                <div class="brand-badge">
+                    <span class="brand-dot"></span>
+                    <span>Project Directory</span>
+                </div>
+
+                <!-- Label triggers the hidden #theme-toggle checkbox -->
+                <label for="theme-toggle" class="theme-btn" title="Switch color theme">
+                    <span class="label-light">☀️ Light Mode</span>
+                    <span class="label-dark">🌙 Dark Mode</span>
+                </label>
+            </nav>
+
+            <!-- Page Header -->
+            <header class="hub-header">
+                <h1>My Project Hub</h1>
+                <p>Select any of my four featured projects below to launch its local HTML build directly.</p>
+            </header>
+
+            <!-- 2x2 Grid of 4 Clickable Project Cards -->
+            <main class="projects-grid">
+
+                <!-- PROJECT 1 (Links to index1.html in the same folder) -->
+                <a href="index1.html" class="project-card card-1">
+                    <div>
+                        <div class="card-top">
+                            <div class="icon-badge">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                                    <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                                    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                                    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                                </svg>
+                            </div>
+                            <span class="slot-number">index1.html</span>
+                        </div>
+                        <h2 class="card-title">Project One — Password Generator</h2>
+                        <p class="card-desc">A responsive full-stack web application featuring user authentication, clean dashboards, and cloud data sync.</p>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="tags">
+                            <span class="tag">HTML5</span>
+                            <span class="tag">CSS3</span>
+                            <span class="tag">API</span>
+                        </div>
+                        <span class="launch-cta">Open <span class="launch-arrow">↗</span></span>
+                    </div>
+                </a>
+
+                <!-- PROJECT 2 (Links to index2.html in the same folder) -->
+                <a href="index2.html" class="project-card card-2">
+                    <div>
+                        <div class="card-top">
+                            <div class="icon-badge">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="4 17 10 11 4 5"/>
+                                    <line x1="12" y1="19" x2="20" y2="19"/>
+                                </svg>
+                            </div>
+                            <span class="slot-number">index2.html</span>
+                        </div>
+                        <h2 class="card-title">Project Two — Rock, Paper and Scissors</h2>
+                        <p class="card-desc">Fast browser-based productivity tool built to automate repetitive tasks and format structured data cleanly.</p>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="tags">
+                            <span class="tag">TypeScript</span>
+                            <span class="tag">Node.js</span>
+                        </div>
+                        <span class="launch-cta">Open <span class="launch-arrow">↗</span></span>
+                    </div>
+                </a>
+
+                <!-- PROJECT 3 (Links to index3.html in the same folder) -->
+                <a href="index3.html" class="project-card card-3">
+                    <div>
+                        <div class="card-top">
+                            <div class="icon-badge">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                                    <polyline points="2 17 12 22 22 17"/>
+                                    <polyline points="2 12 12 17 22 12"/>
+                                </svg>
+                            </div>
+                            <span class="slot-number">index3.html</span>
+                        </div>
+                        <h2 class="card-title">Project Three — Timed Math Game</h2>
+                        <p class="card-desc">A collection of reusable interface components, accessible layouts, and modern CSS micro-interactions.</p>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="tags">
+                            <span class="tag">UI/UX</span>
+                            <span class="tag">CSS Grid</span>
+                            <span class="tag">SVG</span>
+                        </div>
+                        <span class="launch-cta">Open <span class="launch-arrow">↗</span></span>
+                    </div>
+                </a>
+
+                <!-- PROJECT 4 (Links to index4.html in the same folder) -->
+                <a href="index4.html" class="project-card card-4">
+                    <div>
+                        <div class="card-top">
+                            <div class="icon-badge">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="20" x2="18" y2="10"/>
+                                    <line x1="12" y1="20" x2="12" y2="4"/>
+                                    <line x1="6" y1="20" x2="6" y2="14"/>
+                                </svg>
+                            </div>
+                            <span class="slot-number">index4.html</span>
+                        </div>
+                        <h2 class="card-title">Project Four — Number Gusseing Game</h2>
+                        <p class="card-desc">Interactive visual reports and metrics tracker designed for clarity across desktop and mobile screens.</p>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="tags">
+                            <span class="tag">Python</span>
+                            <span class="tag">Data Viz</span>
+                        </div>
+                        <span class="launch-cta">Open <span class="launch-arrow">↗</span></span>
+                    </div>
+                </a>
+
+            </main>
+
+            <!-- Footer -->
+            <footer class="hub-footer">
+                <p>Place <code>index1.html</code>, <code>index2.html</code>, <code>index3.html</code>, and <code>index4.html</code> in the same folder as this hub page to open them directly.</p>
+            </footer>
+        </div>
+    </div>
+
+</body>
+</html>
